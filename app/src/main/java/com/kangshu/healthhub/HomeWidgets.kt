@@ -14,12 +14,13 @@ data class HomeWidgetDef(val key: String, val label: String)
 
 val HomeWidgetCatalog = listOf(
     HomeWidgetDef("growth", "成长卡"),
+    HomeWidgetDef("habits", "习惯"),
     HomeWidgetDef("focus", "专注"),
     HomeWidgetDef("reminder", "提醒"),
     HomeWidgetDef("tasks", "待办")
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun HomeWidgetEditor(current: String, usedKeys: Set<String>, onSave: (String) -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
     var sel by remember { mutableStateOf(current) }
@@ -29,7 +30,7 @@ fun HomeWidgetEditor(current: String, usedKeys: Set<String>, onSave: (String) ->
             Spacer(Modifier.height(12.dp))
             Text("卡片内容（已用的不能再选）", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 HomeWidgetCatalog.forEach { d ->
                     val enabled = d.key == current || d.key !in usedKeys
                     FilterChip(selected = sel == d.key, onClick = { if (enabled) sel = d.key }, enabled = enabled, label = { Text(d.label, fontSize = 12.sp) })

@@ -46,9 +46,10 @@ object Growth {
         val sleepMin = ref?.sleepMin ?: 0
         val focus = FocusStore.todayMinutes(ctx)
         val doneTasks = prefs.tasks().count { it.done }
+        val doneHabits = HabitRepo.todayScheduled(ctx).count { HabitEngine.dayDone(it, today) }
 
         val sleepBonus = when { sleepMin >= 420 -> 60.0; sleepMin >= 360 -> 30.0; else -> 0.0 }
-        val baseFormula = steps * 0.03 + kcal * 0.4 + focus * 1.2 + sleepBonus + doneTasks * 8
+        val baseFormula = steps * 0.03 + kcal * 0.4 + focus * 1.2 + sleepBonus + doneTasks * 8 + doneHabits * 6
 
         // 使用时长 / 待机停留时长加成（待机权重更高）
         val (activeSec, focusSec) = Engagement.secs(ctx)

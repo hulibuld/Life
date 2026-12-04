@@ -46,7 +46,9 @@ private val TITLES = mapOf("today" to "今天", "health" to "健康", "chat" to 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LifeApp(prefs: Prefs, activity: Activity, sysDark: Boolean) {
+    remember { prefs.ensureHabitsWidget() }
     var tab by remember { mutableStateOf("today") }
+    var showHabits by remember { mutableStateOf(false) }
     var theme by remember { mutableStateOf(prefs.theme) }
     var fontStep by remember { mutableStateOf(prefs.fontStep) }
     var healthVersion by remember { mutableStateOf(0) }
@@ -68,6 +70,8 @@ fun LifeApp(prefs: Prefs, activity: Activity, sysDark: Boolean) {
     LifeTheme(dark, scale) {
         if (tab == "focus") {
             FocusScreen(activity) { tab = "today" }
+        } else if (showHabits) {
+            HabitsScreen(prefs) { showHabits = false }
         } else {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
@@ -90,7 +94,7 @@ fun LifeApp(prefs: Prefs, activity: Activity, sysDark: Boolean) {
             ) { pad ->
                 Box(Modifier.padding(pad)) {
                     when (tab) {
-                        "today" -> TodayScreen(prefs, onFocus = { tab = "focus" })
+                        "today" -> TodayScreen(prefs, onFocus = { tab = "focus" }, onOpenHabits = { showHabits = true })
                         "health" -> HealthScreen(prefs, healthVersion)
                         "chat" -> ChatScreen(prefs)
                         else -> SettingsScreen(prefs, theme, fontStep,
@@ -113,11 +117,12 @@ fun LifeApp(prefs: Prefs, activity: Activity, sysDark: Boolean) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TodayScreen(prefs: Prefs, onFocus: () -> Unit) {
+private fun TodayScreen(prefs: Prefs, onFocus: () -> Unit, onOpenHabits: () -> Unit) {
     val ctx = LocalContext.current
     var showRem by remember { mutableStateOf(false) }
     var tasks by remember { mutableStateOf(prefs.tasks()) }
     var gv by remember { mutableIntStateOf(0) }
+    var hVer by remember { mutableIntStateOf(0) }
     var showAdd by remember { mutableStateOf(false) }
     val skinInstalled = remember { PluginRepo.skinInstalled(prefs) }
     var widgets by remember { mutableStateOf(prefs.homeWidgets()) }
@@ -137,6 +142,7 @@ private fun TodayScreen(prefs: Prefs, onFocus: () -> Unit) {
                 .combinedClickable(onClick = {}, onLongClick = { editingW = idx })) {
                 when (key) {
                     "growth" -> GrowthCard(prefs, skinInstalled, gv, onChanged = { gv++ })
+                    "habits" -> HabitsCard(hVer, onOpen = onOpenHabits, onChanged = { hVer++ })
                     "focus" -> FocusCard(ctx, onFocus)
                     "reminder" -> ReminderCard { showRem = true }
                     "tasks" -> TasksCard(tasks, onToggle = { id ->

@@ -133,16 +133,27 @@ class Prefs(ctx: Context) {
 
     fun homeWidgets(): MutableList<String> {
         val raw = sp.getString("homeWidgets", "") ?: ""
-        if (raw.isBlank()) return mutableListOf("growth", "focus", "reminder", "tasks")
+        if (raw.isBlank()) return mutableListOf("growth", "habits", "focus", "reminder", "tasks")
         return try {
             val arr = JSONArray(raw); val out = mutableListOf<String>()
             for (i in 0 until arr.length()) out.add(arr.optString(i))
-            if (out.isEmpty()) mutableListOf("growth", "focus", "reminder", "tasks") else out
-        } catch (e: Exception) { mutableListOf("growth", "focus", "reminder", "tasks") }
+            if (out.isEmpty()) mutableListOf("growth", "habits", "focus", "reminder", "tasks") else out
+        } catch (e: Exception) { mutableListOf("growth", "habits", "focus", "reminder", "tasks") }
     }
     fun saveHomeWidgets(list: List<String>) {
         val arr = JSONArray(); list.forEach { arr.put(it) }
         sp.edit().putString("homeWidgets", arr.toString()).apply()
+    }
+    /** 首次升级时把「习惯」卡片插进今天页，只做一次。 */
+    fun ensureHabitsWidget() {
+        if (sp.getBoolean("habitsWidgetSeeded", false)) return
+        val list = homeWidgets()
+        if ("habits" !in list) {
+            val nl = list.toMutableList()
+            nl.add(1.coerceAtMost(nl.size), "habits")
+            saveHomeWidgets(nl)
+        }
+        sp.edit().putBoolean("habitsWidgetSeeded", true).apply()
     }
     private fun defaultHealthTiles(): MutableList<HealthTile> = mutableListOf(
         HealthTile("steps"), HealthTile("sleep"), HealthTile("kcal"), HealthTile("stress"),
