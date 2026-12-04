@@ -11,8 +11,8 @@ android {
         applicationId = "com.kangshu.healthhub"
         minSdk = 26
         targetSdk = 34
-        versionCode = 19
-        versionName = "1.0.8-native"
+        versionCode = 24
+        versionName = "1.2.0-native"
     }
     buildFeatures { compose = true }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }

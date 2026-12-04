@@ -11,15 +11,19 @@ import androidx.compose.ui.unit.Density
 
 private val Light = lightColorScheme(
     primary = Color(0xFF3E6BFF), onPrimary = Color.White,
-    background = Color(0xFFF2F2F7), onBackground = Color(0xFF1C1C1E),
+    primaryContainer = Color(0xFFE7EEFF), onPrimaryContainer = Color(0xFF0B2B7A),
+    background = Color(0xFFF5F5F7), onBackground = Color(0xFF1C1C1E),
     surface = Color(0xFFFFFFFF), onSurface = Color(0xFF1C1C1E),
-    surfaceVariant = Color(0xFFE9E9EF), onSurfaceVariant = Color(0xFF6B6B70)
+    surfaceVariant = Color(0xFFEDEDF2), onSurfaceVariant = Color(0xFF8A8A8E),
+    outline = Color(0xFFD6D6DC)
 )
 private val Dark = darkColorScheme(
     primary = Color(0xFF4C8DFF), onPrimary = Color.White,
+    primaryContainer = Color(0xFF16233F), onPrimaryContainer = Color(0xFFCFE0FF),
     background = Color(0xFF000000), onBackground = Color(0xFFF2F2F7),
     surface = Color(0xFF1C1C1E), onSurface = Color(0xFFF2F2F7),
-    surfaceVariant = Color(0xFF2C2C2E), onSurfaceVariant = Color(0xFFA0A0A6)
+    surfaceVariant = Color(0xFF2C2C2E), onSurfaceVariant = Color(0xFF9A9AA0),
+    outline = Color(0xFF3A3A3C)
 )
 
 @Composable

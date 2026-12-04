@@ -111,7 +111,7 @@ private data class OPage(val icon: ImageVector, val title: String, val body: Str
 private fun OnboardingView(onDone: () -> Unit) {
     val pages = listOf(
         OPage(Icons.Filled.Favorite, "欢迎来到 Life", "健康、专注、日程，一个 App 收齐。所有数据默认只留在这台手机上。"),
-        OPage(Icons.Filled.MonitorHeart, "接入你的健康数据", "在「我 → 小米数据同步」填一次，睡眠、步数、心率、压力会自动汇总成每日就绪分。"),
+        OPage(Icons.Filled.MonitorHeart, "接入你的健康数据", "在「设置 → 小米数据同步」填一次，睡眠、步数、心率、压力会自动汇总成每日就绪分。"),
         OPage(Icons.Filled.Timer, "待机时钟专注 + AI 教练", "一键进入常亮待机大挂钟，专注时长自动记进健康统计；AI 教练会读你的真实数据再回答。")
     )
     val pager = rememberPagerState(pageCount = { pages.size })

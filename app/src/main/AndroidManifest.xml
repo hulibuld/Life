@@ -38,5 +38,11 @@
         </receiver>
 
         <receiver android:name=".ReminderReceiver" android:exported="false" />
+
+        <activity
+            android:name=".MiLoginActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/AppTheme" />
     </application>
 </manifest>

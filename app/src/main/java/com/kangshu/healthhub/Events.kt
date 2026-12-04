@@ -41,7 +41,7 @@ object Engagement {
         if (s.getString("date", "") != t) {
             s.edit().putString("date", t)
                 .putInt("activeSec", 0).putInt("focusSec", 0)
-                .putFloat("lastW", 0f).putInt("consecBad", 0).apply()
+                .putFloat("lastW", 0f).putInt("consecBad", 0).putInt("dayCount", 0).apply()
         }
     }
 
@@ -97,8 +97,8 @@ object Events {
             listOf(EventOption("进去", 18, "淬炼有成，收获不小"), EventOption("下次再说", 3, "稳妥为上"))),
         GameEvent("merchant", "路边货郎", "货郎说积分能换点好东西，换不换？", true,
             listOf(EventOption("换一份能量", 10, "提神醒脑"), EventOption("算了", 2, "省着点"))),
-        GameEvent("praise", "被人看见", "有人给你的坚持点了赞。", true,
-            listOf(EventOption("回个谢", 8, "心里一暖"), EventOption("默默收下", 5, "继续走"))),
+        GameEvent("praise", "被人看见", "有人注意到你今天的坚持，给你点了个赞。", true,
+            listOf(EventOption("收下这份肯定", 8, "心里一暖"), EventOption("继续低调", 5, "继续走"))),
         GameEvent("early", "早睡红利", "昨晚睡得踏实，今晚怎么安排？", true,
             listOf(EventOption("继续早睡", 12, "养回状态"), EventOption("放纵一晚", -5, "明天可能困"))),
         GameEvent("goal", "小小突破", "状态在线，突破了一个小目标。", true,
@@ -121,24 +121,26 @@ object Events {
     fun maybeTrigger(ctx: Context, prefs: Prefs): GameEvent? {
         Engagement.ensureDay(ctx)
         val s = sp(ctx)
+        val (_, f) = Engagement.secs(ctx)
+        // 只有真的在待机专注里待过才有事件；单纯开着 App 不算
+        if (f < 90) return null
+        val count = s.getInt("dayCount", 0)
+        if (count >= 4) return null
         var thr = s.getFloat("thr", 0f)
-        if (thr <= 0f) { thr = (3 + Random.nextInt(5)).toFloat(); s.edit().putFloat("thr", thr).apply() }
-        val (a, f) = Engagement.secs(ctx)
-        val weighted = a / 60.0 + (f / 60.0) * 2.0
+        if (thr <= 0f) { thr = (6 + Random.nextInt(5)).toFloat(); s.edit().putFloat("thr", thr).apply() }
+        val weighted = (f / 60.0) * 2.0
         val last = s.getFloat("lastW", 0f)
         if (weighted - last < thr) return null
-        s.edit().putFloat("lastW", weighted.toFloat())
-            .putFloat("thr", (5 + Random.nextInt(6)).toFloat()).apply()
+        s.edit().putFloat("lastW", weighted.toFloat()).putFloat("thr", (6 + Random.nextInt(6)).toFloat()).apply()
 
         val consec = s.getInt("consecBad", 0)
-        val goodProb = (0.55 + weighted * 0.006).coerceAtMost(0.85)
-
+        val goodProb = (0.5 + weighted * 0.004).coerceAtMost(0.8)
         var ev = EventGen.next(ctx, prefs)
         // 保底：连续 3 个坏事件后，下一个必为好事
         if (consec >= 3 && (ev == null || !ev.good)) ev = goodPool.random()
         if (ev == null) ev = if (Random.nextDouble() < goodProb) goodPool.random() else badPool.random()
 
-        s.edit().putInt("consecBad", if (ev.good) 0 else consec + 1).apply()
+        s.edit().putInt("consecBad", if (ev.good) 0 else consec + 1).putInt("dayCount", count + 1).apply()
         return ev
     }
 
