@@ -15,7 +15,7 @@
 
 ## 怎么装
 
-从 `apk/` 下取最新的 `Life-v1.0.8-native.apk`，传到手机点开安装（安卓 8.0 及以上，需允许「安装未知来源」）。包名 `com.kangshu.healthhub`，覆盖安装保留数据。
+从本仓库右侧 **Releases** 里下载最新的 `Life-v1.0.8-native.apk`，传到手机点开安装（安卓 8.0 及以上，需允许「安装未知来源」）。包名 `com.kangshu.healthhub`，覆盖安装保留数据。
 
 ## 怎么自己构建
 
