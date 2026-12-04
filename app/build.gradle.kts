@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "com.kangshu.healthhub"
+    namespace = "com.hulibuld.healthhub"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.kangshu.healthhub"
+        applicationId = "com.hulibuld.healthhub"
         minSdk = 26
         targetSdk = 34
-        versionCode = 25
-        versionName = "1.3.0-native"
+        versionCode = 26
+        versionName = "1.3.1-native"
     }
     buildFeatures { compose = true }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }

@@ -1,4 +1,4 @@
-package com.kangshu.healthhub;
+package com.hulibuld.healthhub;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;

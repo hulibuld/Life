@@ -1,4 +1,4 @@
-package com.kangshu.healthhub
+package com.hulibuld.healthhub
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Spring

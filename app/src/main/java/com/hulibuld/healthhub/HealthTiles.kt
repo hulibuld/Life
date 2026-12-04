@@ -1,4 +1,4 @@
-package com.kangshu.healthhub
+package com.hulibuld.healthhub
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable

@@ -1,4 +1,4 @@
-package com.kangshu.healthhub
+package com.hulibuld.healthhub
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState

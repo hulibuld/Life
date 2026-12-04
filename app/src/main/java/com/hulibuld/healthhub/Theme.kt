@@ -1,4 +1,4 @@
-package com.kangshu.healthhub
+package com.hulibuld.healthhub
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme

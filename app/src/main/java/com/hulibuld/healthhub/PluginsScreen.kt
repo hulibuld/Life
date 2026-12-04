@@ -1,4 +1,4 @@
-package com.kangshu.healthhub
+package com.hulibuld.healthhub
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.*

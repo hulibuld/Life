@@ -1,4 +1,4 @@
-package com.kangshu.healthhub
+package com.hulibuld.healthhub
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
