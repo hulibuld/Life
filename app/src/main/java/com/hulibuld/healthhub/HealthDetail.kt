@@ -205,6 +205,8 @@ fun HealthDetail(type: String, list: List<DayStat>, ref: DayStat?, focusToday: I
         }
     }
 
+    refNote(type).takeIf { it.isNotBlank() }?.let { secs += Sec("参考区间", it) }
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回") }
@@ -218,7 +220,15 @@ fun HealthDetail(type: String, list: List<DayStat>, ref: DayStat?, focusToday: I
         }
         Spacer(Modifier.height(14.dp))
         if (type == "sleep") { SleepStructureCard(ref); Spacer(Modifier.height(10.dp)) }
-        if (type == "steps" || type == "steps14") { StepTrendCard(list.takeLast(14).map { it.steps }); Spacer(Modifier.height(10.dp)) }
+        val series = seriesFor(type, list)
+        if (series != null && series.second.size >= 2) {
+            StatGridCard(series.second, series.first)
+            Spacer(Modifier.height(10.dp))
+            TrendBars(series.second.takeLast(14), series.first)
+            Spacer(Modifier.height(10.dp))
+            TableCard(series.second.takeLast(7), series.first)
+            Spacer(Modifier.height(10.dp))
+        }
         secs.forEach { s ->
             Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
@@ -284,21 +294,117 @@ private fun LegendDot(label: String, min: Int, total: Int, color: Color) {
     }
 }
 
+/** 该指标近 30 天逐日序列（只取有值的天），返回 单位 与 (日期,值)。 */
+private fun seriesFor(type: String, list: List<DayStat>): Pair<String, List<Pair<String, Int>>>? {
+    val sel = when (type) {
+        "steps", "steps14" -> { d: DayStat -> d.steps }
+        "kcal" -> { d: DayStat -> d.activeKcal }
+        "hr" -> { d: DayStat -> d.hrAvg }
+        "sleep" -> { d: DayStat -> d.sleepMin }
+        "stress" -> { d: DayStat -> d.stress }
+        "dist" -> { d: DayStat -> d.dist }
+        "floors" -> { d: DayStat -> d.floors }
+        "activeMin" -> { d: DayStat -> d.activeMin }
+        "totalKcal" -> { d: DayStat -> d.totalKcal }
+        "spo2" -> { d: DayStat -> d.spo2 }
+        else -> null
+    } ?: return null
+    val unit = when (type) {
+        "steps", "steps14" -> "步"; "kcal" -> "千卡"; "hr" -> "次/分"; "sleep" -> "分钟"
+        "stress" -> "分"; "dist" -> "米"; "floors" -> "层"; "activeMin" -> "分钟"
+        "totalKcal" -> "千卡"; "spo2" -> "%"; else -> ""
+    }
+    val s = list.takeLast(30).map { it.date to sel(it) }.filter { it.second > 0 }
+    return unit to s
+}
+
+private fun refNote(type: String): String = when (type) {
+    "steps", "steps14" -> "成人每天 6000–8000 步为达标，10000 步以上更好；长期低于 4000 步属久坐偏高。"
+    "kcal" -> "日常活动消耗因人而异，常见参考 300–600 千卡；强度越大、体重越大，数值越高。"
+    "hr" -> "静息心率成人一般 60–100 次/分；规律运动者常在 50–70。持续高于 100 或低于 50 且伴不适要留意。"
+    "sleep" -> "建议 7–9 小时；深睡理想占 15–25%，REM 20–25%，浅睡约 50–60%。"
+    "stress" -> "0–100，越高越紧绷；持续高于 75 说明身体负荷偏大，宜降强度、补睡眠。"
+    "spo2" -> "正常 95% 以上；持续低于 94% 或夜间伴打鼾憋醒，建议就医检查。"
+    "activeMin" -> "世卫建议每周 ≥150 分钟中等强度活动，折合每天约 20–30 分钟。"
+    "weight" -> "BMI 中国标准：18.5–23.9 正常，24–27.9 超重，28 以上肥胖，18.5 以下偏瘦。"
+    else -> ""
+}
+
 @Composable
-private fun StepTrendCard(values: List<Int>) {
+private fun StatGridCard(series: List<Pair<String, Int>>, unit: String) {
+    fun avg(n: Int): Int { val xs = series.takeLast(n).map { it.second }; return if (xs.isEmpty()) 0 else xs.average().toInt() }
+    val today = series.lastOrNull { it.first == Days.today() }?.second ?: series.lastOrNull()?.second ?: 0
+    val max = series.maxOfOrNull { it.second } ?: 0
+    val min = series.minOfOrNull { it.second } ?: 0
     Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text("近 14 天步数", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+            Text("关键数据", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth()) {
+                GridCell("今日", today, unit, Modifier.weight(1f))
+                GridCell("7 日均", avg(7), unit, Modifier.weight(1f))
+                GridCell("14 日均", avg(14), unit, Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth()) {
+                GridCell("30 日均", avg(30), unit, Modifier.weight(1f))
+                GridCell("最高", max, unit, Modifier.weight(1f))
+                GridCell("最低", min, unit, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun GridCell(label: String, value: Int, unit: String, mod: Modifier) {
+    Column(mod, horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("$value", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            Text(unit, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 2.dp, start = 1.dp))
+        }
+        Text(label, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun TrendBars(values: List<Pair<String, Int>>, unit: String) {
+    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("近 ${values.size} 天趋势（$unit）", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(10.dp))
             Canvas(Modifier.fillMaxWidth().height(110.dp)) {
-                if (values.isNotEmpty()) {
-                    val max = (values.maxOrNull() ?: 1).coerceAtLeast(1)
-                    val bw = size.width / (values.size * 1.6f)
-                    values.forEachIndexed { i, v ->
+                val nums = values.map { it.second }
+                if (nums.isNotEmpty()) {
+                    val max = (nums.maxOrNull() ?: 1).coerceAtLeast(1)
+                    val bw = size.width / (nums.size * 1.6f)
+                    nums.forEachIndexed { i, v ->
                         val h = size.height * v / max
-                        val x = i * (size.width / values.size) + bw * 0.3f
+                        val x = i * (size.width / nums.size) + bw * 0.3f
                         drawRoundRect(Color(0xFF3E6BFF), Offset(x, size.height - h), Size(bw, h),
                             androidx.compose.ui.geometry.CornerRadius(bw / 2, bw / 2))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TableCard(values: List<Pair<String, Int>>, unit: String) {
+    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, shadowElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("逐日明细（最近 ${values.size} 天）", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(8.dp))
+            values.forEachIndexed { i, (date, v) ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (date.length >= 10) date.substring(5) else date, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text("$v $unit", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    if (i > 0) {
+                        val diff = v - values[i - 1].second
+                        val c = if (diff >= 0) Color(0xFF30B15A) else Color(0xFFFF453A)
+                        Text((if (diff >= 0) "  +" else "  ") + diff, fontSize = 12.sp, color = c, modifier = Modifier.width(56.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                    } else {
+                        Spacer(Modifier.width(56.dp))
                     }
                 }
             }

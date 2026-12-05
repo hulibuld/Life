@@ -309,7 +309,7 @@ private fun XiaomiPage(prefs: Prefs, onSynced: () -> Unit, onChange: () -> Unit)
             try {
                 val o = JSONObject(res)
                 if (o.optBoolean("ok")) {
-                    o.optJSONObject("snapshot")?.let { HealthRepo.file(ctx).writeText(it.toString()) }
+                    o.optJSONObject("snapshot")?.let { HealthRepo.file(ctx).writeText(it.toString()); HealthRepo.invalidate() }
                     prefs.miPass = o.optString("passToken", pass); pass = prefs.miPass
                     Toast.makeText(ctx, "同步完成", Toast.LENGTH_SHORT).show(); onChange(); onSynced()
                 } else Toast.makeText(ctx, "同步失败：" + o.optString("msg"), Toast.LENGTH_LONG).show()

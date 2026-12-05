@@ -19,14 +19,22 @@ class Prefs(ctx: Context) {
     private val app = ctx.applicationContext
     private val sp = app.getSharedPreferences("life", Context.MODE_PRIVATE)
     private fun authFile() = File(app.filesDir, "mi_auth.txt")
-    private fun readAuth(): Pair<String, String> = try {
-        val f = authFile()
+    private fun extAuthFile(): File = File(app.getExternalFilesDir(null) ?: app.filesDir, "mi_auth.txt")
+    private fun readAuthFile(f: File): Pair<String, String> = try {
         if (!f.exists()) "" to "" else {
             val l = f.readLines()
             (l.getOrNull(0)?.trim().orEmpty()) to (l.getOrNull(1)?.trim().orEmpty())
         }
     } catch (e: Exception) { "" to "" }
-    private fun writeAuth(u: String, p: String) { try { authFile().writeText(u + "\n" + p) } catch (e: Exception) { } }
+    private fun readAuth(): Pair<String, String> {
+        val a = readAuthFile(authFile())
+        if (a.first.isNotBlank() || a.second.isNotBlank()) return a
+        return readAuthFile(extAuthFile())
+    }
+    private fun writeAuth(u: String, p: String) {
+        try { authFile().writeText(u + "\n" + p) } catch (e: Exception) { }
+        try { extAuthFile().writeText(u + "\n" + p) } catch (e: Exception) { }
+    }
     private fun rawUid() = sp.getString("miUid", "") ?: ""
     private fun rawPass() = sp.getString("miPass", "") ?: ""
     var theme: String
@@ -164,35 +172,61 @@ class Prefs(ctx: Context) {
 
 object HealthRepo {
     fun file(ctx: Context) = File(ctx.filesDir, "health_live.json")
+
+    // 内存缓存：文件没变就不重复读盘 + 解析，切页不再卡。
+    private var listKey = ""
+    private var listCache: List<DayStat> = emptyList()
+    private var rootKey = ""
+    private var rootCache: JSONObject? = null
+
+    fun invalidate() { listKey = ""; rootKey = "" }
+
+    private fun keyOf(ctx: Context): String {
+        val f = file(ctx)
+        return if (f.exists()) "f:" + f.lastModified() + ":" + f.length() else "asset"
+    }
+
+    private fun readText(ctx: Context): String = try {
+        val f = file(ctx)
+        if (f.exists()) f.readText() else ctx.assets.open("health_snapshot.json").bufferedReader().use { it.readText() }
+    } catch (e: Exception) { "" }
+
     fun load(ctx: Context): List<DayStat> {
-        val txt = try {
-            val f = file(ctx)
-            if (f.exists()) f.readText() else ctx.assets.open("health_snapshot.json").bufferedReader().use { it.readText() }
-        } catch (e: Exception) { return emptyList() }
+        val key = keyOf(ctx)
+        if (key == listKey) return listCache
+        val txt = readText(ctx)
         val list = mutableListOf<DayStat>()
         try {
             val root = JSONObject(txt)
-            val tl = root.optJSONArray("timeline") ?: return emptyList()
-            for (i in 0 until tl.length()) {
-                val o = tl.optJSONObject(i) ?: continue
-                list.add(DayStat(
-                    o.optString("date"), o.optInt("steps", 0), o.optInt("sleep_min", 0),
-                    o.optInt("sleep_score", 0), o.optInt("hr_avg", 0), o.optInt("spo2", 0),
-                    o.optInt("stress", 0), o.optInt("active_kcal", 0), o.optInt("dist", 0),
-                    o.optInt("total_kcal", 0), o.optInt("floors", 0), o.optInt("active_min", 0),
-                    o.optInt("asleep_min", 0), o.optInt("deep", 0), o.optInt("light", 0),
-                    o.optInt("rem", 0), o.optInt("hr_min", 0), o.optInt("hr_max", 0)
-                ))
+            val tl = root.optJSONArray("timeline")
+            if (tl != null) {
+                for (i in 0 until tl.length()) {
+                    val o = tl.optJSONObject(i) ?: continue
+                    list.add(DayStat(
+                        o.optString("date"), o.optInt("steps", 0), o.optInt("sleep_min", 0),
+                        o.optInt("sleep_score", 0), o.optInt("hr_avg", 0), o.optInt("spo2", 0),
+                        o.optInt("stress", 0), o.optInt("active_kcal", 0), o.optInt("dist", 0),
+                        o.optInt("total_kcal", 0), o.optInt("floors", 0), o.optInt("active_min", 0),
+                        o.optInt("asleep_min", 0), o.optInt("deep", 0), o.optInt("light", 0),
+                        o.optInt("rem", 0), o.optInt("hr_min", 0), o.optInt("hr_max", 0)
+                    ))
+                }
             }
         } catch (e: Exception) { }
+        listKey = key; listCache = list
         return list
     }
+
     fun refDay(list: List<DayStat>): DayStat? = list.lastOrNull { it.sleepMin > 0 } ?: list.lastOrNull()
-    private fun root(ctx: Context): JSONObject? = try {
-        val f = file(ctx)
-        val txt = if (f.exists()) f.readText() else ctx.assets.open("health_snapshot.json").bufferedReader().use { it.readText() }
-        JSONObject(txt)
-    } catch (e: Exception) { null }
+
+    private fun root(ctx: Context): JSONObject? {
+        val key = keyOf(ctx)
+        if (key == rootKey) return rootCache
+        val o = try { JSONObject(readText(ctx)) } catch (e: Exception) { null }
+        rootKey = key; rootCache = o
+        return o
+    }
+
     fun workouts(ctx: Context): List<Workout> {
         val arr = root(ctx)?.optJSONArray("workouts") ?: return emptyList()
         val out = mutableListOf<Workout>()
