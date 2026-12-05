@@ -96,9 +96,9 @@ fun GrowthCard(prefs: Prefs, skin: Boolean, version: Int, onChanged: () -> Unit)
 
             AnimatedVisibility(celebrate) {
                 Box(Modifier.fillMaxWidth().padding(top = 10.dp)
-                    .background(Brush.horizontalGradient(listOf(Color(0xFFFFD66B), Color(0xFFFFB020))), RoundedCornerShape(12.dp))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF2C2C2E), Color(0xFF48484A))), RoundedCornerShape(12.dp))
                     .padding(10.dp)) {
-                    Text("升级！活力 Lv.${st.level} —— 继续保持", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF4A3200))
+                    Text("升级！活力 Lv.${st.level} —— 继续保持", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
             }
 

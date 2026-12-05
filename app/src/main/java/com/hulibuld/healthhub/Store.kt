@@ -101,6 +101,10 @@ class Prefs(ctx: Context) {
         get() = sp.getString("chatDigest", "") ?: ""
         set(v) { sp.edit().putString("chatDigest", v).apply() }
 
+    /** 当日心情，1..5，0 表示没记。 */
+    fun moodOf(date: String): Int = sp.getInt("mood_$date", 0)
+    fun setMood(date: String, v: Int) { sp.edit().putInt("mood_$date", v).apply() }
+
     var onboarded: Boolean
         get() = sp.getBoolean("onboarded", false)
         set(v) { sp.edit().putBoolean("onboarded", v).apply() }
@@ -141,12 +145,12 @@ class Prefs(ctx: Context) {
 
     fun homeWidgets(): MutableList<String> {
         val raw = sp.getString("homeWidgets", "") ?: ""
-        if (raw.isBlank()) return mutableListOf("growth", "habits", "focus", "reminder", "tasks")
+        if (raw.isBlank()) return mutableListOf("growth", "scores", "habits", "focus", "reminder", "tasks")
         return try {
             val arr = JSONArray(raw); val out = mutableListOf<String>()
             for (i in 0 until arr.length()) out.add(arr.optString(i))
-            if (out.isEmpty()) mutableListOf("growth", "habits", "focus", "reminder", "tasks") else out
-        } catch (e: Exception) { mutableListOf("growth", "habits", "focus", "reminder", "tasks") }
+            if (out.isEmpty()) mutableListOf("growth", "scores", "habits", "focus", "reminder", "tasks") else out
+        } catch (e: Exception) { mutableListOf("growth", "scores", "habits", "focus", "reminder", "tasks") }
     }
     fun saveHomeWidgets(list: List<String>) {
         val arr = JSONArray(); list.forEach { arr.put(it) }
@@ -162,6 +166,17 @@ class Prefs(ctx: Context) {
             saveHomeWidgets(nl)
         }
         sp.edit().putBoolean("habitsWidgetSeeded", true).apply()
+    }
+    /** 首次升级时把「三分数」卡片插进今天页，只做一次。 */
+    fun ensureScoresWidget() {
+        if (sp.getBoolean("scoresWidgetSeeded", false)) return
+        val list = homeWidgets()
+        if ("scores" !in list) {
+            val nl = list.toMutableList()
+            nl.add(1.coerceAtMost(nl.size), "scores")
+            saveHomeWidgets(nl)
+        }
+        sp.edit().putBoolean("scoresWidgetSeeded", true).apply()
     }
     private fun defaultHealthTiles(): MutableList<HealthTile> = mutableListOf(
         HealthTile("steps"), HealthTile("sleep"), HealthTile("kcal"), HealthTile("stress"),

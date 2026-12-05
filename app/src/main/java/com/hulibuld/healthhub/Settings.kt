@@ -100,17 +100,17 @@ private fun SettingsHome(prefs: Prefs, theme: String, fontStep: Int, version: In
         }
         Spacer(Modifier.height(18.dp))
         GroupLabel("通用")
-        SettingRow(Icons.Filled.Palette, Color(0xFF5E5CE6), "主题", themeText) { onOpen("theme") }
+        SettingRow(Icons.Filled.Palette, Color(0xFF6E6E73), "主题", themeText) { onOpen("theme") }
         Spacer(Modifier.height(8.dp))
-        SettingRow(Icons.Filled.TextFields, Color(0xFF34C759), "字体", fontText) { onOpen("font") }
+        SettingRow(Icons.Filled.TextFields, Color(0xFF6E6E73), "字体", fontText) { onOpen("font") }
         Spacer(Modifier.height(18.dp))
         GroupLabel("数据与模型")
-        SettingRow(Icons.Filled.Sync, Color(0xFF3E6BFF), "小米数据同步", miText) { onOpen("xiaomi") }
+        SettingRow(Icons.Filled.Sync, Color(0xFF6E6E73), "小米数据同步", miText) { onOpen("xiaomi") }
         Spacer(Modifier.height(8.dp))
-        SettingRow(Icons.Filled.AutoAwesome, Color(0xFFFF9F0A), "AI 模型", aiText) { onOpen("ai") }
+        SettingRow(Icons.Filled.AutoAwesome, Color(0xFF6E6E73), "AI 模型", aiText) { onOpen("ai") }
         Spacer(Modifier.height(18.dp))
         GroupLabel("扩展")
-        SettingRow(Icons.Filled.Extension, Color(0xFFAF52DE), "插件与市场", "计划 · npm · 装饰皮肤") { onOpen("plugins") }
+        SettingRow(Icons.Filled.Extension, Color(0xFF6E6E73), "插件与市场", "计划 · npm · 装饰皮肤") { onOpen("plugins") }
         Spacer(Modifier.height(18.dp))
         GroupLabel("关于")
         SettingRow(Icons.Filled.Info, Color(0xFF8A8A8E), "关于 Life", "1.0.9 · 原生") { onOpen("about") }
@@ -149,7 +149,7 @@ fun AvatarView(prefs: Prefs, size: Dp) {
     }
     Box(
         Modifier.size(size).clip(CircleShape)
-            .background(Brush.linearGradient(listOf(Color(0xFF3E6BFF), Color(0xFF2AD1C9)))),
+            .background(Brush.linearGradient(listOf(Color(0xFF1C1C1E), Color(0xFF6B6B70)))),
         contentAlignment = Alignment.Center
     ) {
         if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
@@ -232,7 +232,7 @@ private fun ThemeCard(mode: String, label: String, selected: Boolean, mod: Modif
             ) {
                 Column(Modifier.fillMaxSize().padding(8.dp)) {
                     val bar = if (mode == "dark") Color(0xFF3A3A3C) else Color(0xFFE2E2E7)
-                    Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(if (mode == "auto") Color(0xFF3E6BFF) else bar))
+                    Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(if (mode == "auto") Color(0xFF1C1C1E) else bar))
                     Spacer(Modifier.height(6.dp))
                     Box(Modifier.fillMaxWidth(0.72f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(bar))
                     Spacer(Modifier.height(5.dp))
@@ -435,7 +435,7 @@ private fun AboutPage() {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(24.dp))
-        Box(Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(Color(0xFF3E6BFF), Color(0xFF2AD1C9)))),
+        Box(Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(Color(0xFF1C1C1E), Color(0xFF6B6B70)))),
             contentAlignment = Alignment.Center) { Text("L", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(14.dp))
         Text("Life", fontSize = 22.sp, fontWeight = FontWeight.Bold)

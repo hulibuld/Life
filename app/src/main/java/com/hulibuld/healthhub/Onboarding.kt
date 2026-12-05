@@ -81,7 +81,7 @@ private fun SplashView() {
 
     Box(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF3E6BFF), Color(0xFF2AD1C9)))),
+            .background(Brush.verticalGradient(listOf(Color(0xFF1C1C1E), Color(0xFF6B6B70)))),
         contentAlignment = Alignment.Center
     ) {
         Column(

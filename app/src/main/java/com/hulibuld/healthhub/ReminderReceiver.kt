@@ -23,7 +23,7 @@ class ReminderReceiver : BroadcastReceiver() {
         b.setContentTitle(title).setContentText(body)
             .setSmallIcon(R.drawable.ic_stat)
             .setContentIntent(tap).setAutoCancel(true)
-        if (Build.VERSION.SDK_INT >= 26) b.setColor(0xFF0A84FF.toInt())
+        if (Build.VERSION.SDK_INT >= 26) b.setColor(0xFF1C1C1E.toInt())
         try { nm.notify(id, b.build()) } catch (_: Exception) {}
     }
 }

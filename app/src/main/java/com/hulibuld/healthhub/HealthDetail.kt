@@ -271,14 +271,14 @@ private fun SleepStructureCard(ref: DayStat?) {
                 Text("本机没有深睡 / 浅睡 / REM 结构数据，同步后显示。", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 Row(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp))) {
-                    if (deep > 0) Box(Modifier.weight(deep.toFloat()).fillMaxHeight().background(Color(0xFF3E6BFF)))
-                    if (light > 0) Box(Modifier.weight(light.toFloat()).fillMaxHeight().background(Color(0xFF2AD1C9)))
-                    if (rem > 0) Box(Modifier.weight(rem.toFloat()).fillMaxHeight().background(Color(0xFFAF52DE)))
+                    if (deep > 0) Box(Modifier.weight(deep.toFloat()).fillMaxHeight().background(Color(0xFF2C2C2E)))
+                    if (light > 0) Box(Modifier.weight(light.toFloat()).fillMaxHeight().background(Color(0xFF8A8A8E)))
+                    if (rem > 0) Box(Modifier.weight(rem.toFloat()).fillMaxHeight().background(Color(0xFFC7C7CC)))
                 }
                 Spacer(Modifier.height(10.dp))
-                LegendDot("深睡", deep, total, Color(0xFF3E6BFF))
-                LegendDot("浅睡", light, total, Color(0xFF2AD1C9))
-                LegendDot("REM", rem, total, Color(0xFFAF52DE))
+                LegendDot("深睡", deep, total, Color(0xFF2C2C2E))
+                LegendDot("浅睡", light, total, Color(0xFF8A8A8E))
+                LegendDot("REM", rem, total, Color(0xFFC7C7CC))
             }
         }
     }
@@ -380,7 +380,7 @@ private fun TrendBars(values: List<Pair<String, Int>>, unit: String) {
                     nums.forEachIndexed { i, v ->
                         val h = size.height * v / max
                         val x = i * (size.width / nums.size) + bw * 0.3f
-                        drawRoundRect(Color(0xFF3E6BFF), Offset(x, size.height - h), Size(bw, h),
+                        drawRoundRect(Color(0xFF4A4A4E), Offset(x, size.height - h), Size(bw, h),
                             androidx.compose.ui.geometry.CornerRadius(bw / 2, bw / 2))
                     }
                 }

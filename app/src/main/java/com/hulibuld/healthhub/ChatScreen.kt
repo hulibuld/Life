@@ -393,7 +393,7 @@ private fun MessageItem(m: ChatMsg) {
         }
         else -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Box(Modifier.size(30.dp).clip(CircleShape)
-                .background(Brush.linearGradient(listOf(Color(0xFF3E6BFF), Color(0xFF2AD1C9)))),
+                .background(Brush.linearGradient(listOf(Color(0xFF1C1C1E), Color(0xFF6B6B70)))),
                 contentAlignment = Alignment.Center) { Text("L", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
             Spacer(Modifier.width(8.dp))
             Surface(color = MaterialTheme.colorScheme.surface,
@@ -412,7 +412,7 @@ private fun TypingBubble() {
     val a by inf.animateFloat(0.3f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "a")
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Box(Modifier.size(30.dp).clip(CircleShape)
-            .background(Brush.linearGradient(listOf(Color(0xFF3E6BFF), Color(0xFF2AD1C9)))),
+            .background(Brush.linearGradient(listOf(Color(0xFF1C1C1E), Color(0xFF6B6B70)))),
             contentAlignment = Alignment.Center) { Text("L", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.width(8.dp))
         Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(18.dp), shadowElevation = 1.dp) {
@@ -439,7 +439,7 @@ private fun ChatSuggestions(onPick: (String) -> Unit) {
 fun CoachAvatar(path: String, name: String, size: Dp) {
     val bmp = remember(path) { if (path.isNotBlank()) runCatching { BitmapFactory.decodeFile(path) }.getOrNull() else null }
     Box(Modifier.size(size).clip(CircleShape)
-        .background(Brush.linearGradient(listOf(Color(0xFF3E6BFF), Color(0xFF2AD1C9)))),
+        .background(Brush.linearGradient(listOf(Color(0xFF1C1C1E), Color(0xFF6B6B70)))),
         contentAlignment = Alignment.Center) {
         if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
         else Text(name.take(1).ifBlank { "L" }, color = Color.White, fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Bold)

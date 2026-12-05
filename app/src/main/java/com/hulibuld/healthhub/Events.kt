@@ -254,8 +254,8 @@ fun EventDialog(ev: GameEvent, onPick: (EventOption) -> Unit) {
             if (appear) 1f else 0.82f,
             spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow), label = "pop"
         )
-        val accent = if (ev.good) Color(0xFF3E6BFF) else Color(0xFFFF7A45)
-        val accent2 = if (ev.good) Color(0xFF2AD1C9) else Color(0xFFFFB020)
+        val accent = if (ev.good) Color(0xFF3A3A3C) else Color(0xFFFF7A45)
+        val accent2 = if (ev.good) Color(0xFF8A8A8E) else Color(0xFFFFB020)
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,

@@ -16,7 +16,7 @@
 
 ## 怎么装
 
-从本仓库右侧 **Releases** 里下载最新的 `Life-v1.3.3-native.apk`，传到手机点开安装（安卓 8.0 及以上，需允许「安装未知来源」）。包名 `com.hulibuld.healthhub`。
+从本仓库右侧 **Releases** 里下载最新的 `Life-v1.4.0-native.apk`，传到手机点开安装（安卓 8.0 及以上，需允许「安装未知来源」）。包名 `com.hulibuld.healthhub`。
 
 ## 怎么自己构建
 

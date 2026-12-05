@@ -9,10 +9,10 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.pow
 
-/** 习惯可选的配色（圆点/格子/进度都用它）。 */
+/** 习惯可选的配色（圆点/格子/进度都用它）。整体走黑白灰，少量低饱和色点缀。 */
 val HabitColors = listOf(
-    0xFF3E6BFF, 0xFF30D158, 0xFFFF9F0A, 0xFFFF453A,
-    0xFFAF52DE, 0xFF2AD1C9, 0xFFFF2D55, 0xFF5AC8FA
+    0xFF1C1C1E, 0xFF48484A, 0xFF6E6E73, 0xFF8A8A8E,
+    0xFFAEAEB2, 0xFF5E6B57, 0xFF7A5F5A, 0xFF6B6470
 )
 
 /** 习惯可选的图标（emoji，零资源、跨主题稳）。 */

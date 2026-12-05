@@ -47,6 +47,7 @@ private val TITLES = mapOf("today" to "今天", "health" to "健康", "chat" to 
 @Composable
 fun LifeApp(prefs: Prefs, activity: Activity, sysDark: Boolean) {
     remember { prefs.ensureHabitsWidget() }
+    remember { prefs.ensureScoresWidget() }
     var tab by remember { mutableStateOf("today") }
     var showHabits by remember { mutableStateOf(false) }
     var theme by remember { mutableStateOf(prefs.theme) }
@@ -142,6 +143,7 @@ private fun TodayScreen(prefs: Prefs, onFocus: () -> Unit, onOpenHabits: () -> U
                 .combinedClickable(onClick = {}, onLongClick = { editingW = idx })) {
                 when (key) {
                     "growth" -> GrowthCard(prefs, skinInstalled, gv, onChanged = { gv++ })
+                    "scores" -> ScoresCard(prefs, gv, onChanged = { gv++ })
                     "habits" -> HabitsCard(hVer, onOpen = onOpenHabits, onChanged = { hVer++ })
                     "focus" -> FocusCard(ctx, onFocus)
                     "reminder" -> ReminderCard { showRem = true }
@@ -306,7 +308,7 @@ private fun HealthScreen(prefs: Prefs, version: Int) {
                     steps.forEachIndexed { i, v ->
                         val h = size.height * v / max
                         val x = i * (size.width / steps.size) + bw * 0.3f
-                        drawRoundRect(Color(0xFF3E6BFF), Offset(x, size.height - h), Size(bw, h),
+                        drawRoundRect(Color(0xFF4A4A4E), Offset(x, size.height - h), Size(bw, h),
                             androidx.compose.ui.geometry.CornerRadius(bw / 2, bw / 2))
                     }
                 }
@@ -323,7 +325,7 @@ private fun HealthScreen(prefs: Prefs, version: Int) {
                     focus14.forEachIndexed { i, v ->
                         val h = size.height * v / max
                         val x = i * (size.width / focus14.size) + bw * 0.3f
-                        drawRoundRect(Color(0xFF2AD1C9), Offset(x, size.height - h), Size(bw, h),
+                        drawRoundRect(Color(0xFF8A8A8E), Offset(x, size.height - h), Size(bw, h),
                             androidx.compose.ui.geometry.CornerRadius(bw / 2, bw / 2))
                     }
                 }

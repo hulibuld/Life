@@ -52,7 +52,7 @@ fun LifeBottomBar(items: List<NavItem>, selected: String, onSelect: (String) -> 
             Box(
                 Modifier.offset(x = offset).width(itemW).height(52.dp)
                     .clip(RoundedCornerShape(26.dp))
-                    .background(Brush.horizontalGradient(listOf(Color(0xFF3E6BFF), Color(0xFF2AD1C9))))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF1C1C1E), Color(0xFF6B6B70))))
             )
             Row(Modifier.fillMaxWidth()) {
                 items.forEach { it2 ->

@@ -14,6 +14,7 @@ data class HomeWidgetDef(val key: String, val label: String)
 
 val HomeWidgetCatalog = listOf(
     HomeWidgetDef("growth", "成长卡"),
+    HomeWidgetDef("scores", "三分数"),
     HomeWidgetDef("habits", "习惯"),
     HomeWidgetDef("focus", "专注"),
     HomeWidgetDef("reminder", "提醒"),
