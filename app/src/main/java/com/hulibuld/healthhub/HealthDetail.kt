@@ -10,6 +10,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +46,7 @@ fun HealthDetail(
         buildSpec(type, list, ref, focusToday, focusWeek, focus14, workouts, body)
     }
     val accent = MaterialTheme.colorScheme.primary
+    val range = remember { mutableStateOf(30) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -77,21 +79,32 @@ fun HealthDetail(
         }
         Spacer(Modifier.height(12.dp))
 
+        // 时间范围切换
+        if (spec.series.size >= 3) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(7 to "7 天", 30 to "30 天", 90 to "90 天").forEach { (d, lbl) ->
+                    FilterChip(selected = range.value == d, onClick = { range.value = d }, label = { Text(lbl, fontSize = 12.sp) })
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+
         // 2) 统计六宫格
         if (spec.series.size >= 1) {
             StatGrid(spec.series, spec.unit)
             Spacer(Modifier.height(12.dp))
         }
 
-        // 3) 近 30 天趋势
+        // 3) 趋势（按所选时间范围）
         if (spec.series.size >= 3) {
-            ChartCard("近 30 天趋势") {
-                LineAreaChart(spec.series.takeLast(30).map { it.second }, Modifier.fillMaxWidth().height(120.dp), line = accent, fill = accent)
+            val win = spec.series.takeLast(range.value)
+            ChartCard("近 ${range.value} 天趋势") {
+                LineAreaChart(win.map { it.second }, Modifier.fillMaxWidth().height(120.dp), line = accent, fill = accent)
                 Spacer(Modifier.height(6.dp))
                 Row(Modifier.fillMaxWidth()) {
-                    Text("低 ${spec.series.takeLast(30).minOf { it.second }}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("低 ${win.minOf { it.second }}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.weight(1f))
-                    Text("高 ${spec.series.takeLast(30).maxOf { it.second }}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("高 ${win.maxOf { it.second }}", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -167,7 +180,7 @@ private fun buildSpec(
     focus14: List<Int>, workouts: List<Workout>, body: List<BodyStat>
 ): MSpec {
     fun ser(sel: (DayStat) -> Int): List<Pair<String, Int>> =
-        list.takeLast(30).map { it.date to sel(it) }.filter { it.second > 0 }
+        list.takeLast(90).map { it.date to sel(it) }.filter { it.second > 0 }
     fun focusSer(): List<Pair<String, Int>> =
         focus14.mapIndexed { i, v -> Days.shift(Days.today(), -(focus14.size - 1 - i)) to v }
 

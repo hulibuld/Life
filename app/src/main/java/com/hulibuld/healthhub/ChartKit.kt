@@ -29,29 +29,36 @@ fun LineAreaChart(values: List<Int>, modifier: Modifier = Modifier, line: Color,
         if (values.size < 2) return@Canvas
         val max = values.maxOrNull() ?: return@Canvas
         val min = values.minOrNull() ?: return@Canvas
-        val range = (max - min).coerceAtLeast(1).toFloat()
+        val rangeV = (max - min).coerceAtLeast(1).toFloat()
         val n = values.size
         val dx = size.width / (n - 1)
-        val top = size.height * 0.08f
+        val top = size.height * 0.10f
         val bottom = size.height * 0.96f
-        fun y(v: Int) = bottom - (v - min) / range * (bottom - top)
+        fun y(v: Int) = bottom - (v - min) / rangeV * (bottom - top)
 
-        val linePath = Path()
-        val areaPath = Path()
-        values.forEachIndexed { i, v ->
-            val x = i * dx
-            val yy = y(v)
-            if (i == 0) { linePath.moveTo(x, yy); areaPath.moveTo(x, yy) }
-            else { linePath.lineTo(x, yy); areaPath.lineTo(x, yy) }
+        // 横向网格线（很淡）
+        for (k in 1..3) {
+            val gy = top + (bottom - top) * k / 4f
+            drawLine(line.copy(alpha = 0.06f), Offset(0f, gy), Offset(size.width, gy), strokeWidth = 1f)
         }
-        areaPath.lineTo(size.width, size.height)
-        areaPath.lineTo(0f, size.height)
-        areaPath.close()
-        drawPath(areaPath, Brush.verticalGradient(listOf(fill.copy(alpha = 0.30f), fill.copy(alpha = 0.02f))))
+
+        val pts = values.mapIndexed { i, v -> Offset(i * dx, y(v)) }
+        val linePath = Path()
+        linePath.moveTo(pts[0].x, pts[0].y)
+        for (i in 1 until n) {
+            val p = pts[i - 1]; val c = pts[i]; val midX = (p.x + c.x) / 2f
+            linePath.cubicTo(midX, p.y, midX, c.y, c.x, c.y)
+        }
+        val areaPath = Path().apply {
+            addPath(linePath)
+            lineTo(size.width, size.height)
+            lineTo(0f, size.height)
+            close()
+        }
+        drawPath(areaPath, Brush.verticalGradient(listOf(fill.copy(alpha = 0.28f), fill.copy(alpha = 0.02f))))
         drawPath(linePath, line, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        // 末点小圆点
-        val lastX = (n - 1) * dx
-        drawCircle(line, radius = 3.5.dp.toPx(), center = Offset(lastX, y(values.last())))
+        drawCircle(line, radius = 3.5.dp.toPx(), center = pts.last())
+        drawCircle(Color.White, radius = 1.6.dp.toPx(), center = pts.last())
     }
 }
 

@@ -48,6 +48,7 @@ private val TITLES = mapOf("today" to "今天", "health" to "健康", "chat" to 
 fun LifeApp(prefs: Prefs, activity: Activity, sysDark: Boolean) {
     remember { prefs.ensureHabitsWidget() }
     remember { prefs.ensureScoresWidget() }
+    remember { prefs.ensureRingsWidget() }
     var tab by remember { mutableStateOf("today") }
     var showHabits by remember { mutableStateOf(false) }
     var theme by remember { mutableStateOf(prefs.theme) }
@@ -142,6 +143,7 @@ private fun TodayScreen(prefs: Prefs, onFocus: () -> Unit, onOpenHabits: () -> U
             Box(Modifier.fillMaxWidth().padding(bottom = 8.dp)
                 .combinedClickable(onClick = {}, onLongClick = { editingW = idx })) {
                 when (key) {
+                    "rings" -> GoalRingsCard(prefs, gv, onChanged = { gv++ })
                     "growth" -> GrowthCard(prefs, skinInstalled, gv, onChanged = { gv++ })
                     "scores" -> ScoresCard(prefs, gv, onChanged = { gv++ })
                     "habits" -> HabitsCard(hVer, onOpen = onOpenHabits, onChanged = { hVer++ })
@@ -255,10 +257,16 @@ private fun HealthScreen(prefs: Prefs, version: Int) {
     var tiles by remember { mutableStateOf(prefs.healthTiles()) }
     var editing by remember { mutableStateOf<Int?>(null) }
     var addingNew by remember { mutableStateOf(false) }
+    var showTrends by remember { mutableStateOf(false) }
 
     BackHandler(enabled = detail != null) { detail = null }
+    BackHandler(enabled = detail == null && showTrends) { showTrends = false }
     if (detail != null) {
         HealthDetail(detail!!, list, ref, focusToday, focusWeek, focus14, workouts, bodyList) { detail = null }
+        return
+    }
+    if (showTrends) {
+        TrendsScreen(list, bodyList, onBack = { showTrends = false }, onOpen = { t -> detail = t; showTrends = false })
         return
     }
 
@@ -287,6 +295,10 @@ private fun HealthScreen(prefs: Prefs, version: Int) {
                         fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+        }
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = { showTrends = true }, modifier = Modifier.fillMaxWidth().height(44.dp), shape = RoundedCornerShape(14.dp)) {
+            Text("📈 趋势总览", fontSize = 14.sp)
         }
         Spacer(Modifier.height(12.dp))
         HealthTileGrid(tiles, ref, bodyList, focusToday,

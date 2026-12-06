@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.sp
 data class HomeWidgetDef(val key: String, val label: String)
 
 val HomeWidgetCatalog = listOf(
+    HomeWidgetDef("rings", "每日目标"),
     HomeWidgetDef("growth", "成长卡"),
     HomeWidgetDef("scores", "三分数"),
     HomeWidgetDef("habits", "习惯"),

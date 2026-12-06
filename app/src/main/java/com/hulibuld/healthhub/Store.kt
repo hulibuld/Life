@@ -105,6 +105,27 @@ class Prefs(ctx: Context) {
     fun moodOf(date: String): Int = sp.getInt("mood_$date", 0)
     fun setMood(date: String, v: Int) { sp.edit().putInt("mood_$date", v).apply() }
 
+    // 每日目标（步数 / 活动分钟 / 睡眠 / 喝水）
+    var goalSteps: Int
+        get() = sp.getInt("goalSteps", 8000)
+        set(v) { sp.edit().putInt("goalSteps", v).apply() }
+    var goalActiveMin: Int
+        get() = sp.getInt("goalActiveMin", 30)
+        set(v) { sp.edit().putInt("goalActiveMin", v).apply() }
+    var goalSleepTenths: Int
+        get() = sp.getInt("goalSleepTenths", 80)
+        set(v) { sp.edit().putInt("goalSleepTenths", v).apply() }
+    val goalSleepH: Float get() = goalSleepTenths / 10f
+    var goalWaterMl: Int
+        get() = sp.getInt("goalWaterMl", 2000)
+        set(v) { sp.edit().putInt("goalWaterMl", v).apply() }
+
+    fun waterOf(date: String): Int = sp.getInt("water_$date", 0)
+    fun addWater(date: String, ml: Int) {
+        val v = (waterOf(date) + ml).coerceAtLeast(0)
+        sp.edit().putInt("water_$date", v).apply()
+    }
+
     var onboarded: Boolean
         get() = sp.getBoolean("onboarded", false)
         set(v) { sp.edit().putBoolean("onboarded", v).apply() }
@@ -177,6 +198,17 @@ class Prefs(ctx: Context) {
             saveHomeWidgets(nl)
         }
         sp.edit().putBoolean("scoresWidgetSeeded", true).apply()
+    }
+    /** 首次升级时把「每日目标」环卡插进今天页，只做一次。 */
+    fun ensureRingsWidget() {
+        if (sp.getBoolean("ringsWidgetSeeded", false)) return
+        val list = homeWidgets()
+        if ("rings" !in list) {
+            val nl = list.toMutableList()
+            nl.add(0, "rings")
+            saveHomeWidgets(nl)
+        }
+        sp.edit().putBoolean("ringsWidgetSeeded", true).apply()
     }
     private fun defaultHealthTiles(): MutableList<HealthTile> = mutableListOf(
         HealthTile("steps"), HealthTile("sleep"), HealthTile("kcal"), HealthTile("stress"),
