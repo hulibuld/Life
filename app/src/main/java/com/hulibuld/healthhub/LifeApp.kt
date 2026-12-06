@@ -252,12 +252,19 @@ private fun HealthScreen(prefs: Prefs, version: Int) {
     val focusWeek = remember(version) { FocusStore.totalLast(ctx, 7) }
     val focus14 = remember(version) { FocusStore.recent(ctx, 14).map { it.second } }
     val workouts = remember(version) { HealthRepo.workouts(ctx) }
-    val bodyList = remember(version) { HealthRepo.body(ctx) }
+    var wVer by remember { mutableIntStateOf(0) }
+    val bodyList = remember(version, wVer) {
+        val map = LinkedHashMap<String, BodyStat>()
+        HealthRepo.body(ctx).forEach { map[it.date] = it }
+        prefs.weightLog().forEach { (d, w) -> map[d] = BodyStat(d, w, 0.0) }
+        map.values.sortedBy { it.date }
+    }
     var detail by remember { mutableStateOf<String?>(null) }
     var tiles by remember { mutableStateOf(prefs.healthTiles()) }
     var editing by remember { mutableStateOf<Int?>(null) }
     var addingNew by remember { mutableStateOf(false) }
     var showTrends by remember { mutableStateOf(false) }
+    var showWeight by remember { mutableStateOf(false) }
 
     BackHandler(enabled = detail != null) { detail = null }
     BackHandler(enabled = detail == null && showTrends) { showTrends = false }
@@ -297,8 +304,15 @@ private fun HealthScreen(prefs: Prefs, version: Int) {
             }
         }
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = { showTrends = true }, modifier = Modifier.fillMaxWidth().height(44.dp), shape = RoundedCornerShape(14.dp)) {
-            Text("📈 趋势总览", fontSize = 14.sp)
+        InsightCard(prefs)
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(onClick = { showTrends = true }, modifier = Modifier.weight(1f).height(44.dp), shape = RoundedCornerShape(14.dp)) {
+                Text("📈 趋势总览", fontSize = 14.sp)
+            }
+            OutlinedButton(onClick = { showWeight = true }, modifier = Modifier.weight(1f).height(44.dp), shape = RoundedCornerShape(14.dp)) {
+                Text("⚖ 记录体重", fontSize = 14.sp)
+            }
         }
         Spacer(Modifier.height(12.dp))
         HealthTileGrid(tiles, ref, bodyList, focusToday,
@@ -364,5 +378,21 @@ private fun HealthScreen(prefs: Prefs, version: Int) {
             onSave = { nt -> tiles = tiles.toMutableList().also { it.add(nt) }; prefs.saveHealthTiles(tiles); addingNew = false },
             onDelete = { addingNew = false },
             onDismiss = { addingNew = false })
+    }
+    if (showWeight) {
+        var w by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showWeight = false },
+            title = { Text("记录体重") },
+            text = { OutlinedTextField(w, { w = it }, singleLine = true, label = { Text("体重 kg") }, shape = RoundedCornerShape(12.dp)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val v = w.trim().toDoubleOrNull()
+                    if (v != null && v > 0) { prefs.addWeight(Days.today(), v); wVer++ }
+                    showWeight = false
+                }) { Text("保存") }
+            },
+            dismissButton = { TextButton(onClick = { showWeight = false }) { Text("取消") } }
+        )
     }
 }

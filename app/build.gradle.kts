@@ -11,8 +11,8 @@ android {
         applicationId = "com.hulibuld.healthhub"
         minSdk = 26
         targetSdk = 34
-        versionCode = 31
-        versionName = "1.6.0-native"
+        versionCode = 32
+        versionName = "1.7.0-native"
     }
     buildFeatures { compose = true }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
@@ -36,4 +36,5 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
 }

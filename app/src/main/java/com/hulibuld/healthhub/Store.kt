@@ -120,6 +120,30 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("goalWaterMl", 2000)
         set(v) { sp.edit().putInt("goalWaterMl", v).apply() }
 
+    fun weightLog(): MutableList<Pair<String, Double>> {
+        val raw = sp.getString("weightLog", "") ?: ""
+        val out = mutableListOf<Pair<String, Double>>()
+        if (raw.isBlank()) return out
+        try {
+            val arr = JSONArray(raw)
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                out.add(o.optString("d") to o.optDouble("w", 0.0))
+            }
+        } catch (e: Exception) { }
+        return out
+    }
+    fun addWeight(date: String, w: Double) {
+        val list = weightLog().toMutableList()
+        list.removeAll { it.first == date }
+        list.add(date to w)
+        val arr = JSONArray(); list.forEach { arr.put(JSONObject().put("d", it.first).put("w", it.second)) }
+        sp.edit().putString("weightLog", arr.toString()).apply()
+    }
+
+    fun insightOf(date: String): String = sp.getString("insight_$date", "") ?: ""
+    fun setInsight(date: String, t: String) { sp.edit().putString("insight_$date", t).apply() }
+
     fun waterOf(date: String): Int = sp.getInt("water_$date", 0)
     fun addWater(date: String, ml: Int) {
         val v = (waterOf(date) + ml).coerceAtLeast(0)
