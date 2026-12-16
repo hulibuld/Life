@@ -11,8 +11,8 @@ android {
         applicationId = "com.hulibuld.healthhub"
         minSdk = 26
         targetSdk = 34
-        versionCode = 32
-        versionName = "1.7.0-native"
+        versionCode = 33
+        versionName = "1.8.0-native"
     }
     buildFeatures { compose = true }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }

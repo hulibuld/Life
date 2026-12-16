@@ -129,8 +129,11 @@ private fun TodayScreen(prefs: Prefs, onFocus: () -> Unit, onOpenHabits: () -> U
     val skinInstalled = remember { PluginRepo.skinInstalled(prefs) }
     var widgets by remember { mutableStateOf(prefs.homeWidgets()) }
     var editingW by remember { mutableStateOf<Int?>(null) }
+    var showLaunch by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        LaunchCard(onOpen = { showLaunch = true })
+        Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("我的卡片 · 长按编辑", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             IconButton(onClick = {
@@ -157,6 +160,9 @@ private fun TodayScreen(prefs: Prefs, onFocus: () -> Unit, onOpenHabits: () -> U
             }
         }
         Spacer(Modifier.height(10.dp))
+    }
+    if (showLaunch) {
+        LaunchSheet(onOpenTimer = { showLaunch = false; onFocus() }, onDismiss = { showLaunch = false })
     }
     if (showRem) {
         var t by remember { mutableStateOf("07:00") }
@@ -190,6 +196,39 @@ private fun TodayScreen(prefs: Prefs, onFocus: () -> Unit, onOpenHabits: () -> U
             onSave = { k -> widgets = widgets.toMutableList().also { it[idx] = k }; prefs.saveHomeWidgets(widgets); editingW = null },
             onDelete = { widgets = widgets.toMutableList().also { it.removeAt(idx) }; prefs.saveHomeWidgets(widgets); editingW = null },
             onDismiss = { editingW = null })
+    }
+}
+
+@Composable
+private fun LaunchCard(onOpen: () -> Unit) {
+    val ctx = LocalContext.current
+    val plan = remember { LaunchStore.planOf(ctx) }
+    val dumped = remember { LaunchStore.dumpOf(ctx) }
+    val open = LaunchStore.hasPlan(plan)
+    ElevatedCard(Modifier.fillMaxWidth().clickable { onOpen() }, shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            Text("开动", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+            Spacer(Modifier.height(6.dp))
+            if (open) {
+                Text(plan.action.ifBlank { "四格已写，还差一句话动作" }, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                val tail = buildList {
+                    if (plan.deadline.isNotBlank()) add("截止 " + plan.deadline)
+                    if (dumped.isNotEmpty()) add("脑子外挂着 " + dumped.size + " 件")
+                }
+                Text(tail.joinToString(" · ").ifBlank { "写完了就点进去开工" }, fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                Text("坐不住不是意志力问题", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(4.dp))
+                Text("先倒空脑子里挂着的，再把今天这件事写清、写值得、写完截止", fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.height(10.dp))
+            Button(onClick = onOpen, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
+                Text(if (open) "继续 · 45 分钟" else "开工前 3 分钟", fontSize = 15.sp)
+            }
+        }
     }
 }
 
