@@ -1,0 +1,11 @@
+# build
+build/
+**/build/
+.gradle/
+local.properties
+.idea/
+*.iml
+*.hprof
+.DS_Store
+# 交接文档（只留本地，不上传）
+交接文档.md
